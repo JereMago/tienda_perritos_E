@@ -1,12 +1,13 @@
-FROM nginx:alpine
+# STAGE 1: Compilaci√≥n / preparaci√≥n
+FROM alpine:3.19 AS build
+WORKDIR /build
+COPY index.html app.js ./
 
-# Copiar configuraciÛn de NGINX
+# STAGE 2: Servidor nginx
+FROM nginx:1.27-alpine
+RUN rm -rf /usr/share/nginx/html/*
+COPY --from=build /build/index.html /usr/share/nginx/html/
+COPY --from=build /build/app.js /usr/share/nginx/html/
 COPY default.conf /etc/nginx/conf.d/default.conf
-
-# Copiar archivos est·ticos
-COPY index.html /usr/share/nginx/html/
-COPY app.js /usr/share/nginx/html/
-
 EXPOSE 80
-
 CMD ["nginx", "-g", "daemon off;"]
